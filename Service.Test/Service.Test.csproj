@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Todo.Core\Core.csproj" />
     <ProjectReference Include="..\Todo.Service\Service.csproj" />
+    <ProjectReference Include="..\Todo.WebApi\WebApi.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,75 +1,47 @@
-# .NET 8 API Projesi İçin Gelişmiş README.md Dosyası
+# TodoApp API
 
-## Giriş
-TodoApp API, kullanıcıların günlük görevlerini yönetebilmeleri için tasarlanmış, güvenli ve ölçeklenebilir bir backend uygulamasıdır. Proje, .NET 8, Entity Framework Core, SQL Server, JWT token, IdentityUser ve AutoMapper gibi teknolojiler kullanılarak geliştirilmiştir.
+.NET 8, ASP.NET Core, Entity Framework Core ve SQL Server ile yazılmış görev API’si. Kullanıcı kaydı ve oturum açma, kategori ve öncelikli görev yönetimi içerir. Bu depo bir geliştirme projesi; üretime hazır erişim ve yetkilendirme denetimi tamamlanmış değildir. Yerel SQL Server’da örnek veri kullanın.
 
-## Özellikler
-- **Kullanıcı Yönetimi:** JWT token tabanlı güvenli kullanıcı kimlik doğrulaması (kayıt, giriş, şifre sıfırlama).
-- **Görev Yönetimi:** Görev ekleme, güncelleme, silme ve listeleme işlemleri.
-- **Görev Kategorileri:** Görevleri kategorilere ayırarak daha iyi organizasyon.
-- **Görev Öncelikleri:** Görevlerin önemlerini belirlemek için önceliklendirme sistemi.
-- **Hatırlatmalar:** Görevlerin belirli tarihlerde hatırlatılması.
-- **Dosya Yükleme:** Görevlere dosya ekleme özelliği (örneğin, belgeler, resimler).
-- **Middleware Kullanımı:** HTTP isteklerini ve yanıtlarını özelleştirmek için middleware kullanımı.
+## Yerel kurulum
 
-## Teknolojiler
-- **.NET 8:** En son .NET sürümü ile geliştirilmiştir.
-- **Entity Framework Core:** Veritabanı etkileşimleri için ORM.
-- **SQL Server:** Veritabanı olarak SQL Server kullanılmıştır.
-- **JWT:** Kullanıcı kimlik doğrulaması için JSON Web Token.
-- **IdentityUser:** ASP.NET Identity ile kullanıcı yönetimi.
-- **AutoMapper:** Nesneler arasında haritalama için AutoMapper.
+1. .NET 8 SDK ve yerel SQL Server hazırlayın.
+2. SQL Server bağlantı bilgisini ve kendinize ait JWT anahtarını depo dışından verin. Örneğin Bash’te:
 
-## Kurulum
+   ```bash
+   export ConnectionStrings__DefaultConnection='Server=localhost,1433;Database=TodoAppDev;User Id=<yerel-kullanici>;Password=<yerel-parola>;TrustServerCertificate=True'
+   export TokenOption__SecurityKey='<yerel-gelistirme-icin-rastgele-uzun-bir-anahtar>'
+   ```
 
-1. **.NET 8 SDK'sini yüklemek:**
-   [https://dotnet.microsoft.com/download](https://dotnet.microsoft.com/download)
-   
-2. **Proje kopyalama:**
-   `Git bash
-   git clone https://github.com/muhammedsafatur/TodoApp.git`
+3. EF CLI’nin .NET 8 sürümü kuruluysa göçleri **yerel geliştirme veritabanına** uygulayın:
 
-3.**Bağımlılıkları yükleme:**
-   `Git bash
-     cd TodoApp`
-   dotnet restore`
+   ```bash
+   dotnet restore TodoApp.sln
+   dotnet ef database update --project Todo.Data/Repository.csproj --startup-project Todo.WebApi/WebApi.csproj
+   dotnet run --project Todo.WebApi/WebApi.csproj --launch-profile http
+   ```
 
-Veritabanı oluşturma: Proje dizinindeki appsettings.json dosyasındaki bağlantı bilgilerini kontrol edin.
-Veritabanı göçleri için aşağıdaki komutu kullanın:
- `Git bash
-dotnet ef database update`
+4. HTTP geliştirme profili Swagger’ı `http://localhost:5150/swagger` adresinde açar.
 
-4.**Projeyi çalıştırma:**
-`Git bash
-  dotnet run`
+## Örnek yollar
 
-***API EndPoints***
-Kullanıcı
-Kayıt: POST /api/auth/register
-Giriş: POST /api/auth/login
-Profil: GET /api/users/me
+| Yöntem | Yol | Açıklama |
+| --- | --- | --- |
+| POST | `/api/users/create` | Kullanıcı kaydı |
+| POST | `/api/users/login` | JWT ile oturum açma |
+| POST | `/api/todo/add` | Görev ekleme |
+| GET | `/api/todo/getbyid/{id}` | Görevi kimliğiyle getirme |
+| GET | `/api/todo/getall` | Görevler; mevcut denetleyici User rolü ister |
+| PUT | `/api/todo/update` | Görev güncelleme |
+| GET | `/api/todo/ownpost` | Mevcut kullanıcı bağlamıyla görev sorgusu |
 
-***Görev***
-Tüm görevleri listeleme: GET /api/todos
-Görev ekleme: POST /api/todos
-Görev güncelleme: PUT /api/todos/{id}
-Görev silme: DELETE /api/todos/{id}
-... (Diğer API son noktaları)
+Bu liste mevcut rotaları özetler; Swagger’daki istek modelleri ve uygulamanın geçerli yetki kontrolleri esas alınmalıdır. Hatırlatma veya dosya yükleme API’si bu depoda desteklenen özellik olarak doğrulanmış değildir.
 
-***Katkıda Bulunma***
-Proje açık kaynaklıdır ve katkılara açıktır. Katkıda bulunmak için:
+## Test
 
-Forklayın: Projenin bir kopyasını oluşturun.
-Değişiklikler Yapın: İstediğiniz değişiklikleri yapın.
-Pull Request Oluşturun: Değişikliklerinizi ana projeye eklemek için bir pull request oluşturun.
+```bash
+dotnet test Service.Test/Service.Test.csproj
+```
 
-***Lisans***
-Bu proje MIT lisansı altında lisanslanmıştır. Lisans metnine LICENSE dosyasından ulaşabilirsiniz.
+NUnit testleri servis davranışını ve tek JSON hata yanıtının HTTP durumuyla eşleşmesini denetler. Bunlar SQL Server veya gerçek uçtan uca oturum açma testi değildir.
 
-***Testler***
-Proje için NUnit kullanılarak kapsamlı unit testler yazılmıştır. Bu testler, kod kalitesini sağlamak ve olası hataları önlemek için düzenli olarak çalıştırılmaktadır.
-
-***Dosya Yükleme***
-Modelde Tanımlama: IFormFile tipinde bir özellik eklenerek dosya yükleme işlemi için model hazır hale getirilmiştir.
-Controller'da İşleme: HttpPost metodunda gelen dosya, belirlenen bir dizine kaydedilir ve dosya yolu veritabanına kaydedilir.
-Güvenlik: Dosya yükleme işlemleri sırasında güvenlik açıklarından kaçınmak için gerekli önlemler alınmıştır (dosya türü kontrolü, dosya boyutu kontrolü, dosya yolunu güvenli hale getirme).
+Lisans: [MIT](LICENSE.txt).

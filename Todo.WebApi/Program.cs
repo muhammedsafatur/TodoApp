@@ -25,6 +25,7 @@ builder.Services.AddServiceDependencies();
 
 // Global Exception Handler
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 // JWT Authentication yapýlandýrmasý
 var tokenOption = builder.Configuration.GetSection("TokenOption").Get<CustomTokenOptions>();
@@ -68,6 +69,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.UseAuthentication(); // Authentication middleware'ini ekleyin
