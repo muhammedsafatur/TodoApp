@@ -12,7 +12,7 @@ public class TodoBusinessRules(ITodoRepository _todoRepository)
         var todo = _todoRepository.GetById(id);
         if (todo == null)
         {
-            throw new Exception(Messages.TodoIsNotPresentMessage(id));
+            throw new NotFoundException(Messages.TodoIsNotPresentMessage(id));
         }
         return true;
     }

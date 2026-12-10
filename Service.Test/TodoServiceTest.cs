@@ -133,6 +133,16 @@ namespace Service.Test
         }
 
         [Test]
+        public void TodoBusinessRules_WhenTaskIsMissing_RaisesNotFound()
+        {
+            var id = Guid.NewGuid();
+            _mockRepository.Setup(repository => repository.GetById(id)).Returns((Todo?)null);
+            var rules = new TodoBusinessRules(_mockRepository.Object);
+
+            Assert.That(() => rules.TodoIsPresent(id), Throws.TypeOf<NotFoundException>());
+        }
+
+        [Test]
         public void TodoService_WhenGetAllByTitleContainsFilter_ReturnsList()
         {
             // Arrange
