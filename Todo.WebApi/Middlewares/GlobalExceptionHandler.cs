@@ -20,7 +20,7 @@ public class GlobalExceptionHandler : IExceptionHandler
             BusinessException => (StatusCodes.Status400BadRequest, exception.Message),
             _ => (StatusCodes.Status500InternalServerError, "Beklenmeyen bir sunucu hatası oluştu.")
         };
-        var error = new ReturnModel<List<string>>
+        var error = new ReturnModel<List<string>?>
         {
             Status = status,
             Success = false,

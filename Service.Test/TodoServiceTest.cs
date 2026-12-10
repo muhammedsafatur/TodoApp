@@ -90,7 +90,7 @@ namespace Service.Test
             Assert.IsTrue(result.Success);
             Assert.AreEqual(response, result.Data);
             Assert.AreEqual(200, result.Status);
-            Assert.AreEqual("Task Eklendi.", result.Message);
+            Assert.That(result.Message, Is.EqualTo("Task Eklendi"));
         }
 
         [Test]
@@ -136,7 +136,7 @@ namespace Service.Test
         public void TodoBusinessRules_WhenTaskIsMissing_RaisesNotFound()
         {
             var id = Guid.NewGuid();
-            _mockRepository.Setup(repository => repository.GetById(id)).Returns((Todo?)null);
+            _mockRepository.Setup(repository => repository.GetById(id)).Returns((Todo)null!);
             var rules = new TodoBusinessRules(_mockRepository.Object);
 
             Assert.That(() => rules.TodoIsPresent(id), Throws.TypeOf<NotFoundException>());
